@@ -1,0 +1,9 @@
+// The interfaces a plug-in implements. Only JDK and slf4j types appear here: the host gives a plug-in nothing else.
+dependencies {
+    api 'org.slf4j:slf4j-api:2.0.17'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    // keeps the published JSON schema and the parser in agreement
+    testImplementation 'com.networknt:json-schema-validator:1.5.9'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
