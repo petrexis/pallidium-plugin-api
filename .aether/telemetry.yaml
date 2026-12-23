@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../aether-telemetry/schema/telemetry.schema.json
+version: 1
+project:
+  key: pallidium-plugin-api
+  title: Pallidium plug-in API
+profiles:
+  - name: test
+    adapter: GRADLE
+    workdir: ""
+    args: ["test"]
+    timeoutSec: 600
+groups:
+  - name: api
+    include: [{path: "pallidium-plugin-api/src/test/java"}]
+  - name: testkit
+    include: [{path: "pallidium-plugin-testkit/src/test/java"}]
