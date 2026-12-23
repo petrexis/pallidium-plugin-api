@@ -1,0 +1,45 @@
+name: Release
+
+# DLV-PKG-22: tests and publishes the plug-in API and the test kit to the GitHub Packages of this repository and creates the release v<version> (with its tag).
+# Nothing is signed. One job, so no workflow artifacts exist. Manual start only; the token of the run is enough.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release (x.y.z)
+        required: true
+        type: string
+
+concurrency:
+  group: release
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      packages: write
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the version
+        run: |
+          if ! echo "$VERSION" | grep -Eqx '(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'; then echo "::error::The version is not x.y.z"; exit 1; fi
+          if git ls-remote --exit-code --tags origin "v$VERSION" >/dev/null 2>&1; then echo "::error::v$VERSION exists already"; exit 1; fi
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "27"
+      - name: Test and publish
+        env:
+          SYS_VERSION: ${{ inputs.version }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./gradlew test publishAllPublicationsToGithubRepository
+      - name: Create the release
+        run: gh release create "v$VERSION" --title "v$VERSION" --notes "Plug-in API $VERSION. How to write a plug-in is in GUIDE.md." --target "$GITHUB_SHA"

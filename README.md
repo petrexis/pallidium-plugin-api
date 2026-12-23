@@ -14,10 +14,11 @@ The Java interfaces a **download-tool plug-in** of the Pallidium Server implemen
 
 ## Use it
 
-Nothing is published to a repository yet. Either of these works:
+Three ways; `<version>` is a release of this repository (`1.0.0-SNAPSHOT` for an unreleased checkout):
 
 * Composite build: clone next to your project and add `includeBuild('../pallidium-plugin-api')` to its `settings.gradle`; the coordinates above then resolve to the checkout.
-* Local Maven: `./gradlew publishToMavenLocal`, then add `mavenLocal()` to your repositories.
+* Local Maven, no account needed: check out the tag `v<version>`, run `SYS_VERSION=<version> ./gradlew publishToMavenLocal`, then add `mavenLocal()` to your repositories.
+* GitHub Packages: `https://maven.pkg.github.com/petrexis/pallidium-plugin-api`. GitHub asks for a token with `read:packages` even for public packages.
 
 ## Build
 
