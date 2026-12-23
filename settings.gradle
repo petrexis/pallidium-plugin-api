@@ -1,0 +1,3 @@
+rootProject.name = 'pallidium-plugin'
+
+include 'pallidium-plugin-api', 'pallidium-plugin-testkit'

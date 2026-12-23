@@ -1,0 +1,56 @@
+// What the two published libraries share.
+subprojects {
+    apply plugin: 'java-library'
+    apply plugin: 'maven-publish'
+
+    group = 'cz.petrexis.pallidium'
+    version = System.getenv("SYS_VERSION") ?: '1.0.0-SNAPSHOT'
+
+    java {
+        toolchain.languageVersion = JavaLanguageVersion.of(27)
+        withSourcesJar()
+    }
+
+    repositories {
+        mavenCentral()
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.compilerArgs << '-parameters' << '-Xlint:all' << '-Werror'
+    }
+
+    tasks.withType(Jar).configureEach {
+        from(rootProject.file('LICENSE')) { into 'META-INF' }
+    }
+
+    tasks.named('test') {
+        useJUnitPlatform()
+    }
+
+    publishing {
+        publications {
+            maven(MavenPublication) {
+                from components.java
+                pom {
+                    licenses {
+                        license {
+                            name = 'Apache-2.0'
+                            url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
+                        }
+                    }
+                }
+            }
+        }
+        repositories {
+            maven {
+                name = "github"
+                url = uri("https://maven.pkg.github.com/petrexis/pallidium-plugin-api")
+                credentials {
+                    username = findProperty("gpr.user") ?: System.getenv("GITHUB_ACTOR")
+                    password = findProperty("gpr.token") ?: System.getenv("GITHUB_TOKEN")
+                }
+            }
+        }
+    }
+}
