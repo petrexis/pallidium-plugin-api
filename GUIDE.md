@@ -2,7 +2,7 @@
 
 A plug-in is **one JAR** with its dependencies inside, holding `META-INF/pallidium-plugin.json`. The Server loads it in a class loader of its own that
 shows it the JDK, the plug-in API (the package `cz.petrexis.pallidium.plugin`) and slf4j, nothing else. The class loader isolates versions; it is **not a
-sandbox**: a plug-in runs with the Server's rights, so the Server only loads JARs signed by a key its owner trusts.
+sandbox**: a plug-in runs with the Server's rights, so the Server loads only JARs that Pallidium signed or that its owner confirmed.
 
 ## 1. The descriptor
 
@@ -111,11 +111,11 @@ tasks.named('test') { useJUnitPlatform() }
 
 ## 6. Signing
 
-A published plug-in has a detached signature beside it, `<jar name>.sig`:
+Pallidium's own plug-ins have a detached signature beside them, `<jar name>.sig`, and you do not need one:
 
 ```json
-{ "keyId": "your-key", "algorithm": "Ed25519", "signature": "<base64 over the exact bytes of the JAR>" }
+{ "keyId": "pallidium-plugins-1", "algorithm": "Ed25519", "signature": "<base64 over the exact bytes of the JAR>" }
 ```
 
-The owner of a Server adds your public key before installing. For development a Server can be told in its `jvm.options`
-(`pallidium.plugins.allow-unsigned`) to load unsigned JARs.
+A Server trusts Pallidium's keys only. Your JAR, signed or not, installs by upload after its owner confirms that they want a plug-in that is not from
+Pallidium; the Server then runs only the very file they confirmed, and asks again at every update.
